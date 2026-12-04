@@ -305,3 +305,157 @@ def test_deleted_checkpoint(anchor: Anchor) -> None:
     anchor.assert_red(
         "checkpoints/00000002.json: deleted - checkpoints only ever append",
     )
+
+
+@pytest.mark.parametrize(
+    ("name", "text", "message"),
+    [
+        pytest.param(
+            "notes.json",
+            "{}\n",
+            "checkpoints/notes.json: not a checkpoint name (8-digit seq + .json)",
+            id="not-a-checkpoint-name",
+        ),
+        pytest.param(
+            "00000000.json",
+            "not json\n",
+            "checkpoints/00000000.json: not valid JSON (Expecting value)",
+            id="not-json",
+        ),
+        pytest.param(
+            "00000000.json",
+            "[]\n",
+            "checkpoints/00000000.json: not a JSON object",
+            id="not-an-object",
+        ),
+    ],
+)
+def test_unreadable_checkpoint(
+    anchor: Anchor,
+    name: str,
+    text: str,
+    message: str,
+) -> None:
+    """A file in checkpoints/ that is not a checkpoint record, by name."""
+    (anchor.path / "checkpoints" / name).write_text(text, encoding="utf-8")
+    anchor.assert_red(message)
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "problem"),
+    [
+        pytest.param("merkle_root", None, "missing field 'merkle_root'", id="missing"),
+        pytest.param("v", 2, "v is 2, expected 1", id="v"),
+        pytest.param("v", True, "v is True, expected 1", id="v-bool"),
+        pytest.param("seq", -1, "seq is not a non-negative integer", id="seq"),
+        pytest.param(
+            "merkle_root",
+            "AB" * 32,
+            "merkle_root is not 64 lower-case hex characters",
+            id="merkle-root",
+        ),
+        pytest.param(
+            "head",
+            "0" * 63,
+            "head is not 64 lower-case hex characters",
+            id="head",
+        ),
+        pytest.param(
+            "prev_head",
+            "x",
+            "prev_head is neither null nor 64 lower-case hex characters",
+            id="prev-head",
+        ),
+        pytest.param(
+            "act_count",
+            0,
+            "act_count is not a positive integer",
+            id="act-count",
+        ),
+        pytest.param(
+            "last_act_id",
+            "0193a6f4-1c2d-4e3f-8a4b-5c6d7e8f9a00",
+            "last_act_id is not a lower-case UUIDv7",
+            id="last-act-id",
+        ),
+        pytest.param("seq", 1, "seq is 1, the name says 0", id="seq-against-name"),
+    ],
+)
+def test_bad_shape(anchor: Anchor, field: str, value: object, problem: str) -> None:
+    """One field of the README's shape broken; `None` removes the field."""
+    record = load(0)
+    if value is None:
+        del record[field]
+    else:
+        record[field] = value
+    write(anchor.path, record, "00000000.json")
+    anchor.assert_red(f"checkpoints/00000000.json: {problem}")
+
+
+def test_prev_head_at_seq_zero(anchor: Anchor) -> None:
+    """The first checkpoint names a previous head."""
+    record = load(0)
+    record["prev_head"] = HEADS[1]
+    write(anchor.path, record)
+    anchor.assert_red("checkpoints/00000000.json: prev_head must be null at seq 0")
+
+
+def test_no_checkpoints_directory(anchor: Anchor) -> None:
+    """A clone with no checkpoints/ at all."""
+    (anchor.path / "checkpoints" / ".gitkeep").unlink()
+    (anchor.path / "checkpoints").rmdir()
+    anchor.assert_red(f"{anchor.path / 'checkpoints'}: no such directory")
+
+
+def test_first_commit(anchor: Anchor) -> None:
+    """On the first commit there is nothing to compare with."""
+    assert anchor.run_verifier() == (
+        0,
+        "verify-chain: 0 checkpoints, append-only against nothing (the first commit)\n",
+        "",
+    )
+
+
+def test_explicit_base(anchor: Anchor) -> None:
+    """`--base` names the commit to compare with, and the summary says so."""
+    anchor.publish(0, 1, 2)
+    anchor.capsys.readouterr()
+    status = chain.main(["--repo", str(anchor.path), "--base", "HEAD~2"])
+    assert (status, *anchor.capsys.readouterr()) == three_verified("HEAD~2")
+
+
+def test_explicit_base_that_is_no_commit(anchor: Anchor) -> None:
+    """`--base` that names nothing is refused by name."""
+    anchor.capsys.readouterr()
+    status = chain.main(["--repo", str(anchor.path), "--base", "no-such-ref"])
+    assert (status, *anchor.capsys.readouterr()) == (
+        1,
+        "",
+        "verify-chain: --base no-such-ref does not name a commit\n",
+    )
+
+
+def test_no_default_branch(anchor: Anchor) -> None:
+    """A clone with no origin/main cannot derive a base."""
+    anchor.git("update-ref", "-d", "refs/remotes/origin/main")
+    anchor.assert_red("no origin/main to compare with; pass --base REF")
+
+
+def test_unrelated_history(anchor: Anchor) -> None:
+    """A branch that shares no commit with origin/main."""
+    anchor.git("checkout", "-q", "--orphan", "unrelated")
+    anchor.git("commit", "-q", "--allow-empty", "-m", "unrelated root")
+    anchor.assert_red("HEAD shares no history with origin/main")
+
+
+def test_not_a_work_tree(anchor: Anchor, tmp_path: Path) -> None:
+    """A directory that is not a git work tree, with no commit to read."""
+    bare = tmp_path / "plain"
+    (bare / "checkpoints").mkdir(parents=True)
+    anchor.capsys.readouterr()
+    status = chain.main(["--repo", str(bare)])
+    assert (status, *anchor.capsys.readouterr()) == (
+        1,
+        "",
+        "verify-chain: not inside a git work tree with a commit\n",
+    )
