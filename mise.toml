@@ -5,8 +5,8 @@
 # The anchor carries checkpoint JSON and prose, so it declares no
 # toolchain and no build task — the belt's linters guard for
 # applicability and skip clean (.github#673). Its one task is `test`,
-# below: the verifier runs on the belt's pinned Python, standard library
-# only.
+# below: the verifier is standard library only, and its tests run under
+# the belt's pytest.
 
 [settings]
 lockfile = true

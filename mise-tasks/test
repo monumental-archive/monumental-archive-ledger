@@ -2,7 +2,7 @@
 set -euo pipefail
 # The repository's own test (#27): the README says anyone can verify
 # that the head chain is internally consistent and that history here
-# only appends, so the gate does exactly that, with the same command a
-# stranger runs, then runs the verifier's own table tests.
-"${ORG_BELT_DIR:?}/measured" python3 verify/verify_chain.py
-"${ORG_BELT_DIR:?}/measured" python3 -m unittest discover --start-directory verify --pattern "test_*.py"
+# only appends, so the gate runs the stranger's command, then the
+# verifier's own tests under pytest, measured (.github#2177).
+python3 -I verify
+"${ORG_PYTHON:?${ORG_PYTHON_UNSET}}" -I "${ORG_CANON_DIR:?}/belt" measured python3 -m pytest -c "${ORG_BELT_DIR:?}/pytest.toml" --rootdir . tests

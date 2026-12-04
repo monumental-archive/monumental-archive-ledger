@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Verify the published checkpoint chain, as the README says anyone can.
 
 Reads every file in `checkpoints/` and fails by name unless each one is
@@ -12,9 +11,10 @@ checkpoint file was modified, renamed or deleted.
 What it cannot check is the Merkle root: that needs the acts, which
 never enter this repository by design.
 
-Standard library only, so a stranger needs nothing but Python and git:
+Standard library only, so a stranger needs nothing but Python and git.
+From the repository root:
 
-    python3 verify/verify_chain.py
+    python3 -I verify
 """
 
 from __future__ import annotations
@@ -329,7 +329,7 @@ class Args(argparse.Namespace):
     base: str | None
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(argv: list[str]) -> int:
     """Run the verifier and report one line.
 
     Returns:
@@ -376,7 +376,3 @@ def verify(repo: Path, explicit_base: str | None) -> str:
         f"{len(chain)} checkpoint(s) verified, head {chain[-1]['head']}, "
         f"append-only against {how}"
     )
-
-
-if __name__ == "__main__":
-    sys.exit(main())
