@@ -21,9 +21,9 @@ import os
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING
 
 import pytest
+from belt.testing.typed_pytest import fixture
 
 from verify import chain
 
@@ -44,21 +44,6 @@ GIT_ENV = {
     "GIT_COMMITTER_NAME": "verify-chain test",
     "GIT_COMMITTER_EMAIL": "test@invalid",
 }
-
-if TYPE_CHECKING:
-    from collections.abc import Callable
-
-    # pytest types `fixture`'s `ids` with `Any`, which the belt's mypy
-    # (`disallow_any_expr`) reds on every fixture. The canon's typed
-    # form, belt.testing.typed_pytest, is not importable here: `belt`
-    # is on the path of neither this suite's run nor mutmut's. So the
-    # one form this file uses is typed here, as that module types it.
-    def fixture[**P](function: Callable[P, object], /) -> object:
-        """Type pytest's `fixture` over a function (bare form only)."""
-        ...
-
-else:
-    fixture = pytest.fixture
 
 
 def load(seq: int) -> dict[str, object]:

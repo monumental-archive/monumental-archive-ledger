@@ -5,4 +5,4 @@ set -euo pipefail
 # only appends, so the gate runs the stranger's command, then the
 # verifier's own tests under pytest, measured (.github#2177).
 python3 -I verify
-"${ORG_PYTHON:?${ORG_PYTHON_UNSET}}" -I "${ORG_CANON_DIR:?}/belt" measured python3 -m pytest -c "${ORG_BELT_DIR:?}/pytest.toml" --rootdir . tests
+"${ORG_PYTHON:?${ORG_PYTHON_UNSET}}" -I "${ORG_CANON_DIR:?}/belt" measured python3 -m pytest tests
