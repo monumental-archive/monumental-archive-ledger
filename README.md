@@ -91,10 +91,11 @@ re-derive. This repository checks the published files.
 
 Third parties without database access verify the weaker but still
 meaningful properties: the head chain is internally consistent, and
-history here only ever appends. From any clone, with Python 3 and git:
+history here only ever appends. From the root of any clone, with
+Python 3 and git:
 
 ```bash
-python3 verify/verify_chain.py
+python3 -I verify
 ```
 
 It fails by name unless every checkpoint has exactly the seven fields
