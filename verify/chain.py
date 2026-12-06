@@ -235,7 +235,7 @@ def repository_env_vars() -> frozenset[str]:
     known = _LOCAL_ENV_VARS.get("names")
     if known is None:
         result = subprocess.run(
-            ["git", "rev-parse", "--local-env-vars"],  # ruff: ignore[start-process-with-partial-path]
+            ["git", "rev-parse", "--local-env-vars"],
             capture_output=True,
             text=True,
             check=True,
@@ -258,7 +258,7 @@ def git_env() -> dict[str, str]:
 
 def _git(repo: Path, *args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        ["git", "-C", str(repo), *args],  # ruff: ignore[start-process-with-partial-path]
+        ["git", "-C", str(repo), *args],
         capture_output=True,
         text=True,
         check=False,
