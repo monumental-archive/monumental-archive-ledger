@@ -79,7 +79,7 @@ def git_in(repo: Path, *args: str) -> None:
     first hooked push of this suite).
     """
     subprocess.run(
-        ["git", "-C", str(repo), *args],  # ruff: ignore[start-process-with-partial-path]
+        ["git", "-C", str(repo), *args],
         check=True,
         capture_output=True,
         env=chain.git_env(),
