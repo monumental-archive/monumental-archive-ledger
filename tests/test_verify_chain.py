@@ -23,7 +23,6 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
-from belt.testing.typed_pytest import fixture
 
 from verify import chain
 
@@ -130,7 +129,7 @@ class Anchor:
         assert self.run_verifier() == (1, "", f"verify-chain: {message}\n")
 
 
-@fixture
+@pytest.fixture
 def anchor(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
