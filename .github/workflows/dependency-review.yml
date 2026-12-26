@@ -8,7 +8,7 @@ permissions: {}
 
 jobs:
   review:
-    uses: monumental-archive/.github/.github/workflows/dependency-review.yml@270e711d0a53f1bc9e019fbdcc575401a3a13fc1 # v4.0.0
+    uses: monumental-archive/.github/.github/workflows/dependency-review.yml@4c884103a9887461fab287f2906f901df358b6af # v5.1.1
     permissions:
       contents: read # checkout for the diff of manifests
 ...
