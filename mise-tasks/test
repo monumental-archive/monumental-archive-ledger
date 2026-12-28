@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
+#MISE description="Verify the published checkpoint chain, then the verifier's own tests"
 set -euo pipefail
 # The repository's own test (#27): the README says anyone can verify
 # that the head chain is internally consistent and that history here
 # only appends, so the gate runs the stranger's command, then the
 # verifier's own tests under pytest, measured (.github#2177).
 python3 -I verify
-"${ORG_PYTHON:?${ORG_PYTHON_UNSET}}" -I "${ORG_CANON_DIR:?}" measured pytest tests
+mise run belt -- measured pytest tests
